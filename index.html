@@ -259,6 +259,57 @@ tr.gone td:last-child{text-decoration:none;opacity:1}
 }
 .list-row.team{flex-wrap:wrap}
 .team .acts{display:flex;gap:6px;flex-wrap:wrap}
+/* available right now */
+.av-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.av-tile{background:linear-gradient(170deg,#0C1B26,#1C3A52);color:#DCE7ED;border-radius:14px;overflow:hidden;border:2px solid transparent;transition:border-color .25s,transform .25s}
+.av-tile.on{border-color:var(--marigold);transform:translateY(-3px)}
+.av-head{width:100%;border:0;background:none;color:inherit;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"n art" "k art";text-align:left;padding:16px 18px 12px;align-items:end}
+.av-n{grid-area:n;font-family:var(--display);font-size:clamp(36px,5vw,56px);font-weight:700;line-height:1;color:#fff}
+.av-k{grid-area:k;font-weight:600}
+.av-art{grid-area:art;justify-self:end;align-self:center}
+.av-art svg{width:clamp(48px,7vw,84px);height:auto;display:block;fill:none;stroke:var(--marigold);stroke-width:1.5;stroke-linejoin:round}
+.av-split{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.12)}
+.av-split button{border:0;background:none;color:#B5C7D2;padding:10px 14px;display:flex;justify-content:space-between;gap:8px;transition:background .2s,color .2s}
+.av-split button+button{border-left:1px solid rgba(255,255,255,.12)}
+.av-split button:hover{background:rgba(255,255,255,.07)}
+.av-split button[aria-pressed="true"]{background:var(--marigold);color:#1B1300}
+.av-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.av-bar .in{width:auto}
+.av-bar input.in{flex:1;min-width:180px}
+.av-seg{position:relative;display:grid;grid-template-columns:repeat(3,76px);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.av-seg i{position:absolute;top:3px;bottom:3px;left:3px;width:76px;border-radius:7px;background:var(--ink);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.av-seg button{position:relative;border:0;background:none;font-weight:600;color:var(--ink2);padding:7px 0;transition:color .25s}
+.av-seg button[aria-pressed="true"]{color:var(--card)}
+.av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.av-card{--accent:var(--teal);background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:12px;padding:16px;display:flex;flex-direction:column;box-shadow:var(--shadow);min-width:0;overflow-wrap:anywhere}
+.av-card.Sale{--accent:var(--marigold)}
+.av-top{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+.av-tag{font-weight:700}
+.av-new{color:var(--teal);font-weight:700}
+.av-card h3{font-size:30px;margin:10px 0 4px}
+.av-place{color:var(--ink2)}.av-place b{color:var(--ink)}
+.av-facts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.av-facts span{background:var(--soft);border-radius:6px;padding:3px 8px;font-size:12.5px}
+.av-price{font-family:var(--display);font-size:26px;font-weight:700;margin-top:auto}
+.av-price small{display:block;font-family:var(--body);font-size:12.5px;font-weight:600;color:var(--ink2)}
+.av-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.av-acts .btn{justify-content:center}
+@media (max-width:760px){
+  .av-board{gap:8px}
+  .av-head{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 4px 8px;gap:2px}
+  .av-art{align-self:center;order:-1}
+  .av-art svg{width:40px}
+  .av-k{font-size:13px}
+  .av-split{grid-template-columns:1fr}
+  .av-split button{padding:9px 10px;font-size:13.5px}
+  .av-split button+button{border-left:0;border-top:1px solid rgba(255,255,255,.12)}
+  .av-seg{width:100%;grid-template-columns:repeat(3,1fr)}
+  .av-seg i{width:calc((100% - 6px)/3)}
+  .av-bar .in{flex:1 1 140px;min-width:0}
+  .av-grid{grid-template-columns:minmax(0,1fr)}
+  .navbtn{font-size:10.5px}
+}
+@media (max-width:360px){.navbtn{font-size:9.5px;padding-left:0;padding-right:0}.rail{padding-left:2px;padding-right:2px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.bar{transform:scaleY(1)}}
 </style>
 </head>
@@ -281,6 +332,7 @@ tr.gone td:last-child{text-decoration:none;opacity:1}
   <nav class="rail" aria-label="Main">
     <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b id="brandName">Inventory</b></div>
     <button class="navbtn" data-view="dashboard"><svg class="ico" viewBox="0 0 24 24"><path d="M3 21V9l6-4v16M9 21V3l8 4v14M3 21h18M13 11h2M13 15h2"/></svg><span>Dashboard</span></button>
+    <button class="navbtn" data-view="available"><svg class="ico" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 011-1h10a1 1 0 011 1v17M3 21h18M14.5 12.5h.01"/></svg><span>Available</span></button>
     <button class="navbtn" data-view="inventory"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Inventory</span></button>
     <button class="navbtn" data-view="customers"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M17 11a3 3 0 100-6M18.5 14.7c1.9.7 3 2.4 3.3 5.3"/></svg><span>Customers</span></button>
     <button class="navbtn" data-view="activity"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Activity</span></button>
@@ -343,7 +395,7 @@ const ICON = {
 const S = { token: null, user: null, listings: [], audit: [], settings: {}, lists: {}, view: 'dashboard', period: 'day',
   inv: { q: '', status: '', type: '', txn: '', mgr: '', deleted: false },
   cust: { types: [], txn: '', locality: '', configs: [], min: '', max: '', area: '', furn: '', sel: new Set() },
-  act: '', skyAnimated: false };
+  act: '', skyAnimated: false, lastView: '', av: { type: '', txn: '', q: '', sort: 'new' } };
 
 async function api(action, data = {}) {
   if (DEMO) return Mock.call(action, data, S.token);
@@ -404,7 +456,8 @@ $$('.navbtn').forEach(b => b.onclick = () => { S.view = b.dataset.view; render()
 function render() {
   $$('.navbtn').forEach(b => b.setAttribute('aria-current', b.dataset.view === S.view ? 'page' : 'false'));
   const m = $('#main');
-  ({ dashboard: viewDashboard, inventory: viewInventory, customers: viewCustomers, activity: viewActivity, settings: viewSettings }[S.view])(m);
+  const entering = S.lastView !== S.view; S.lastView = S.view;
+  ({ available: x => viewAvailable(x, entering), dashboard: viewDashboard, inventory: viewInventory, customers: viewCustomers, activity: viewActivity, settings: viewSettings }[S.view])(m);
 }
 const live = () => S.listings.filter(l => !l.deleted);
 const isAdmin = () => S.user && S.user.role === 'admin';
@@ -474,7 +527,7 @@ function viewDashboard(m) {
         ${stale.length ? stale.slice(0, 6).map(l => `<div class="list-row"><div><b>${esc(l.title)}</b><div class="muted" style="font-size:13px"><span class="stale">${l.weeksOld} weeks</span> on the market · ${price(l.price, l.txn)}</div></div><button class="btn sm" data-edit="${l.sn}">Review</button></div>`).join('') : '<div class="muted">No listing has been available for more than ' + (S.settings.staleWeeks || 4) + ' weeks.</div>'}
         ${hold ? `<div class="muted" style="margin-top:10px;font-size:13px">${hold} listing${hold === 1 ? ' is' : 's are'} on hold.</div>` : ''}
       </section>
-      <section class="panel"><h2>Available right now</h2>
+      <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px"><h2 style="margin:0">Available right now</h2><button class="btn sm" id="goAv">View all</button></div>
         <table class="mx"><thead><tr><th></th><th>Rent</th><th>Sale</th></tr></thead><tbody>
         ${['Flat','Shop','Warehouse'].map(t => `<tr><td>${t}</td><td class="num">${avail.filter(l => l.type === t && l.txn === 'Rent').length}</td><td class="num">${avail.filter(l => l.type === t && l.txn === 'Sale').length}</td></tr>`).join('')}
         </tbody></table>
@@ -485,6 +538,7 @@ function viewDashboard(m) {
   $$('[data-p]', m).forEach(b => b.onclick = () => { S.period = b.dataset.p; viewDashboard(m); });
   $$('[data-count]', m).forEach(el => countUp(el, +el.dataset.count));
   bindCommon(m);
+  $('#goAv').onclick = () => { S.view = 'available'; render(); scrollTo(0, 0); };
   requestAnimationFrame(() => requestAnimationFrame(() => {
     $('#chart')?.classList.add('chart-in');
     $$('.win.s-Available', m).forEach(w => w.classList.add('lit'));
@@ -539,6 +593,101 @@ document.addEventListener('mousemove', e => {
   const w = e.target.closest?.('.win'); if (!w) { if (!e.target.closest?.('svg')) hideTip(); return; }
   const [t, s, p, wk] = w.dataset.tip.split('|'); showTip(e, `<b>${t}</b>${s} · ${p} · ${wk} old`);
 });
+
+/* ======================= AVAILABLE RIGHT NOW ======================= */
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const AV_ICON = {
+  Flat: '<svg viewBox="0 0 48 40"><path d="M10 38V5h28v33M4 38h40M16 11h5v5h-5zM27 11h5v5h-5zM16 21h5v5h-5zM27 21h5v5h-5zM21 38v-7h6v7"/></svg>',
+  Shop: '<svg viewBox="0 0 48 40"><path d="M7 16v22h34V16M4 38h40M5 16l4-11h30l4 11zM15 5l-2 11M33 5l2 11M24 5v11M13 38V24h9v14M27 24h9v8h-9z"/></svg>',
+  Warehouse: '<svg viewBox="0 0 48 40"><path d="M5 38V15L24 4l19 11v23M2 38h44M13 38V21h22v17M13 27h22M13 32h22"/></svg>'
+};
+const availableNow = () => live().filter(l => l.status === 'Available');
+
+function viewAvailable(m, entering) {
+  const f = S.av;
+  m.innerHTML = `
+  <div class="pagehead"><div><h1>Available right now</h1><div class="muted" id="avSum"></div></div>
+    <button class="btn primary" id="avShareAll">${ICON.img} Share these</button></div>
+  <div class="av-board" id="avBoard">${S.lists.types.map(t => `
+    <div class="av-tile" data-tile="${t}">
+      <button class="av-head" data-type="${t}" data-txn=""><span class="av-art" aria-hidden="true">${AV_ICON[t] || ''}</span><span class="av-n num">0</span><span class="av-k">${t}s</span></button>
+      <div class="av-split">${S.lists.txns.map(x => `<button data-type="${t}" data-txn="${x}"><span>${x}</span><b class="num">0</b></button>`).join('')}</div>
+    </div>`).join('')}</div>
+  <div class="av-bar">
+    <div class="av-seg" id="avSeg"><i aria-hidden="true"></i>${[['', 'All'], ['Rent', 'Rent'], ['Sale', 'Sale']].map(([v, n]) => `<button data-v="${v}">${n}</button>`).join('')}</div>
+    <input class="in" id="avq" placeholder="Search building or locality" aria-label="Search available listings" value="${esc(f.q)}">
+    <select class="in" id="avsort" aria-label="Sort by">${[['new', 'Newest first'], ['low', 'Price: low to high'], ['high', 'Price: high to low'], ['old', 'Waiting longest']].map(([v, n]) => `<option value="${v}" ${f.sort === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+  </div>
+  <div class="av-grid" id="avGrid"></div>
+  <div class="panel empty hidden" id="avNone">Nothing available matches. Tap “All” or clear the search.</div>`;
+
+  const all = availableNow();
+  $$('.av-tile', m).forEach(t => {
+    const mine = all.filter(l => l.type === t.dataset.tile), n = $('.av-n', t);
+    if (entering) countUp(n, mine.length); else n.textContent = mine.length;
+    $$('.av-split button', t).forEach(b => $('b', b).textContent = mine.filter(l => l.txn === b.dataset.txn).length);
+  });
+  $$('[data-type]', m).forEach(b => b.onclick = () => {
+    const same = f.type === b.dataset.type && f.txn === b.dataset.txn;
+    f.type = same ? '' : b.dataset.type; f.txn = same ? '' : b.dataset.txn; paintAvailable(true);
+  });
+  $$('#avSeg button', m).forEach(b => b.onclick = () => { f.txn = b.dataset.v; if (!f.txn) f.type = ''; paintAvailable(true); });
+  $('#avq').oninput = e => { f.q = e.target.value; paintAvailable(true); };
+  $('#avsort').onchange = e => { f.sort = e.target.value; paintAvailable(true); };
+  $('#avShareAll').onclick = () => { const r = availableRows(); if (r.length) openCatalogue(r); };
+  $('#avGrid').onclick = e => {
+    const card = e.target.closest('[data-sn]'); if (!card) return;
+    const l = S.listings.find(x => String(x.sn) === card.dataset.sn);
+    if (e.target.closest('[data-share]')) openCatalogue([l]); else if (e.target.closest('[data-open]')) openForm(l);
+  };
+  if (entering && !calm()) $$('.av-tile', m).forEach((t, i) => t.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  paintAvailable(entering);
+}
+
+function availableRows() {
+  const f = S.av, q = f.q.trim().toLowerCase();
+  const by = { new: (a, b) => new Date(b.listed) - new Date(a.listed), old: (a, b) => new Date(a.listed) - new Date(b.listed), low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price }[f.sort];
+  return availableNow().filter(l => (!f.type || l.type === f.type) && (!f.txn || l.txn === f.txn) && (!q || [l.building, l.locality, l.title, l.config].join(' ').toLowerCase().includes(q))).sort(by);
+}
+
+function avCard(l) {
+  const facts = [l.area ? inr(l.area) + ' sq ft' : '', l.floor ? 'Floor ' + esc(l.floor) : '', l.furnishing].filter(Boolean);
+  const age = Number(l.weeksOld) < 1 ? '<span class="av-new">New this week</span>' : `<span class="muted">${l.weeksOld} week${Number(l.weeksOld) === 1 ? '' : 's'} listed</span>`;
+  return `<article class="av-card ${l.txn}" data-sn="${l.sn}">
+    <div class="av-top"><span class="av-tag">${l.type} for ${l.txn.toLowerCase()}</span>${age}</div>
+    <h3>${l.type === 'Flat' && l.config ? esc(l.config) : l.type}</h3>
+    <div class="av-place"><b>${esc(l.building)}</b><br>${esc(l.locality)}</div>
+    <div class="av-facts">${facts.map(x => `<span>${x}</span>`).join('')}</div>
+    <div class="av-price num">${price(l.price, l.txn)}${l.negotiable ? '<small>Negotiable</small>' : ''}</div>
+    <div class="av-acts"><button class="btn sm" data-open>Details</button><button class="btn sm primary" data-share>${ICON.img} Share</button></div>
+  </article>`;
+}
+
+/* Cards that stay glide to their new place; new ones rise in (FLIP animation). */
+function paintAvailable(animate) {
+  const f = S.av, grid = $('#avGrid'); if (!grid) return;
+  const rows = availableRows(), move = animate && !calm();
+  const before = new Map($$('.av-card', grid).map(c => [c.dataset.sn, c.getBoundingClientRect()]));
+  grid.innerHTML = rows.map(avCard).join('');
+  if (move) {
+    let k = 0;
+    $$('.av-card', grid).forEach(c => {
+      const old = before.get(c.dataset.sn), now = c.getBoundingClientRect();
+      if (now.top > innerHeight && (!old || old.top > innerHeight)) return;
+      if (old) c.animate([{ transform: `translate(${old.left - now.left}px,${old.top - now.top}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      else c.animate([{ opacity: 0, transform: 'translateY(22px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(k++, 8) * 45, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    });
+  }
+  $('#avNone').classList.toggle('hidden', rows.length > 0);
+  $('#avShareAll').disabled = !rows.length;
+  const total = availableNow().length;
+  $('#avSum').textContent = rows.length === total ? `${total} listing${total === 1 ? '' : 's'} ready to show` : `Showing ${rows.length} of ${total}`;
+  $$('.av-tile').forEach(t => t.classList.toggle('on', f.type === t.dataset.tile));
+  $$('[data-type]').forEach(b => b.setAttribute('aria-pressed', f.type === b.dataset.type && f.txn === b.dataset.txn));
+  const seg = $('#avSeg'), btns = $$('button', seg), i = Math.max(0, btns.findIndex(b => b.dataset.v === f.txn));
+  btns.forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+  $('i', seg).style.transform = `translateX(${i * 100}%)`;
+}
 
 /* ======================= INVENTORY ======================= */
 function viewInventory(m) {
@@ -735,7 +884,7 @@ function closeModal() { $('#modal').classList.remove('on'); if (!$('#drawer').cl
 function fit(ctx, text, max) { text = String(text || ''); if (ctx.measureText(text).width <= max) return text; while (text.length > 1 && ctx.measureText(text + '…').width > max) text = text.slice(0, -1); return text + '…'; }
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function drawPage(items, st, page, pages) {
-  const W = 1080, M = 36, G = 22, CW = (W - M * 2 - G) / 2, CH = 262, HEAD = 220, FOOT = 128;
+  const W = 1080, M = 36, G = 22, CW = items.length === 1 ? W - M * 2 : (W - M * 2 - G) / 2, CH = 262, HEAD = 220, FOOT = 128;
   const rowsN = Math.ceil(items.length / 2), H = HEAD + 32 + rowsN * (CH + G) - G + 30 + FOOT;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   const DISP = '"Bricolage Grotesque","Hanken Grotesk",Arial,sans-serif', BODY = '"Hanken Grotesk",Arial,sans-serif';
