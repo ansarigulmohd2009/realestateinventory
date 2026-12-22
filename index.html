@@ -55,7 +55,7 @@ h1,h2,h3{font-family:var(--display);margin:0;font-weight:700;letter-spacing:-.01
 .hint{font-size:12.5px;background:var(--soft);padding:10px 12px;border-radius:8px;margin-top:16px}
 
 /* shell */
-.shell{display:grid;grid-template-columns:228px 1fr;min-height:100vh}
+.shell{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
 .rail{background:var(--rail);color:var(--rail-ink);padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
 .brand{padding:4px 10px 20px;display:flex;align-items:center;gap:10px;color:#fff}
 .brand b{font-family:var(--display);font-size:18px;line-height:1.1}
@@ -110,7 +110,7 @@ h1,h2,h3{font-family:var(--display);margin:0;font-weight:700;letter-spacing:-.01
 .stat .k{font-weight:600;margin-top:8px}
 .stat .d{font-size:13px;color:var(--ink2)}
 .stat .d.up{color:var(--teal)} .stat .d.dn{color:var(--brick)}
-.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
 .chart-wrap{position:relative}
 .chart-wrap svg{width:100%;height:auto;display:block;overflow:visible}
 .bar{transform-origin:bottom;transform-box:fill-box;transform:scaleY(0);transition:transform .6s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
@@ -201,13 +201,61 @@ tr.gone td:last-child{text-decoration:none;opacity:1}
   .stat:nth-child(n+3){border-top:1px solid var(--line)}
 }
 @media (max-width:760px){
-  .shell{grid-template-columns:1fr;padding-bottom:64px}
+  .shell{grid-template-columns:minmax(0,1fr);padding-bottom:64px}
+  .main{min-width:0}
+  .grid2,.cust{grid-template-columns:minmax(0,1fr)}
   .rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;padding:6px;z-index:30;gap:2px;justify-content:space-around}
   .rail .brand,.rail .sp,.rail .who{display:none}
   .navbtn{flex-direction:column;gap:2px;font-size:11.5px;padding:6px 8px;align-items:center}
   .navbtn[aria-current="page"]::before{left:20%;right:20%;top:-6px;bottom:auto;width:auto;height:3px;border-radius:0 0 3px 3px}
   .fgrid{grid-template-columns:1fr}
   .feed .row{grid-template-columns:1fr}
+}
+.filtbtn{display:none}
+.act.EDIT{color:color-mix(in srgb,var(--ink) 65%,#3B82C4)}
+@media (max-width:760px){
+  html,body{overflow-x:hidden}
+  .shell{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .main{padding:18px 14px 24px;max-width:100vw}
+  .rail{padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .navbtn{flex:1 1 0;min-width:0;padding:6px 2px}
+  .in{font-size:16px}
+  .pagehead{margin-bottom:14px;align-items:center}
+
+  /* inventory: search on top, filters two per row, listings as cards */
+  .toolbar.inv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .toolbar.inv .in{width:100%;min-width:0}
+  .toolbar.inv .grow{grid-column:1/-1}
+  .tablewrap{overflow:visible;background:transparent;border:0}
+  .tablewrap table,.tablewrap tbody{display:block}
+  .tablewrap thead{display:none}
+  .tablewrap tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+  .tablewrap td{display:block;border:0;padding:0;min-width:0;overflow-wrap:anywhere}
+  .tablewrap .c-sn,.tablewrap .c-upd{display:none}
+  .tablewrap .c-name{grid-column:1/-1}
+  .tablewrap .c-price{grid-column:1;font-family:var(--display);font-weight:700;font-size:20px}
+  .tablewrap .c-status{grid-column:2;justify-self:end;align-self:center}
+  .tablewrap .c-type,.tablewrap .c-loc,.tablewrap .c-mgr,.tablewrap .c-weeks{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;font-size:14px}
+  .tablewrap td[data-label]::before{content:attr(data-label);color:var(--ink2);font-weight:500}
+  .tablewrap .c-mgr div{display:inline;margin-left:6px}
+  .tablewrap .c-act{grid-column:1/-1;justify-self:end}
+  .tablewrap .c-act:empty{display:none}
+  .tablewrap .btn.sm{padding:9px 14px}
+
+  /* customers: filters fold away, send bar sits above the menu */
+  .filtbtn{display:inline-flex;width:100%;justify-content:center}
+  .cust{gap:12px}
+  .filters:not(.open){display:none}
+  .cards{grid-template-columns:minmax(0,1fr)}
+  .sendbar{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));margin:0}
+  #cres.has-sel{padding-bottom:76px}
+
+  .drawer .body{padding:16px}
+  .drawer footer{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .modal{padding:8px}
+  .modal .body{padding:12px}
+  .modal footer .btn{flex:1;justify-content:center}
+  .toast{bottom:calc(150px + env(safe-area-inset-bottom));width:max-content}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.bar{transform:scaleY(1)}}
 </style>
@@ -217,7 +265,7 @@ tr.gone td:last-child{text-decoration:none;opacity:1}
 
 <section id="login" class="hidden">
   <form class="login-box" id="loginForm" autocomplete="on">
-    <h1>Ismail Real Estate </h1>
+    <h1>Ismail Real Estate</h1>
     <p class="muted">Sign in to manage your listings.</p>
     <div class="field"><label for="lu">Username</label><input class="in" id="lu" name="username" autocomplete="username" required></div>
     <div class="field"><label for="lp">Password</label><input class="in" id="lp" name="password" type="password" autocomplete="current-password" required></div>
@@ -457,17 +505,17 @@ function skylineHTML() {
   }).join('')}</div>`;
 }
 function chartSVG(sr, P) {
-  const W = 640, H = 230, pl = 28, pb = 28, pt = 10, n = P.n;
+  const phone = innerWidth <= 760, W = phone ? 360 : 640, H = 230, pl = 28, pb = 28, pt = 10, n = P.n;
   const keys = ['added', 'closed', 'edited'], cols = ['var(--marigold)', 'var(--teal)', 'var(--navy)'];
   const mx = Math.max(3, ...keys.flatMap(k => sr[k])), top = Math.ceil(mx / 3) * 3;
-  const gw = (W - pl) / n, bw = Math.min(14, (gw - 8) / 3), ph = H - pb - pt;
+  const gw = (W - pl) / n, bw = Math.min(14, (gw - (phone ? 6 : 8)) / 3), ph = H - pb - pt;
   let g = '';
   for (let i = 0; i <= 3; i++) { const y = pt + ph - ph * i / 3; g += `<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink2)">${Math.round(top * i / 3)}</text>`; }
   sr.starts.forEach((s, i) => {
     const x0 = pl + i * gw + (gw - bw * 3 - 4) / 2;
     keys.forEach((k, j) => { const v = sr[k][i], h = v / top * ph;
       g += `<rect class="bar" style="--d:${i * 25 + j * 40}ms" x="${x0 + j * (bw + 2)}" y="${pt + ph - h}" width="${bw}" height="${Math.max(h, v ? 2 : 0)}" rx="2" fill="${cols[j]}"/>`; });
-    g += `<text x="${pl + i * gw + gw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--ink2)">${P.lab(s, i)}</text>`;
+    if (!phone || (n - 1 - i) % (S.period === 'week' ? 3 : 2) === 0) g += `<text x="${pl + i * gw + gw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--ink2)">${P.lab(s, i)}</text>`;
     g += `<rect data-i="${i}" x="${pl + i * gw}" y="${pt}" width="${gw}" height="${ph + pb}" fill="transparent"/>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Added, closed and edited listings per period">${g}</svg>`;
@@ -497,7 +545,7 @@ function viewInventory(m) {
   const opt = (arr, v, all) => `<option value="">${all}</option>` + arr.map(x => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
   m.innerHTML = `
   <div class="pagehead"><h1>Inventory</h1><button class="btn primary" data-add>${ICON.plus} Add listing</button></div>
-  <div class="toolbar">
+  <div class="toolbar inv">
     <input class="in grow" id="fq" placeholder="Search building, title, locality, flat number" value="${esc(f.q)}" aria-label="Search listings">
     <select class="in" id="fstatus" aria-label="Status">${opt(L.statuses, f.status, 'All statuses')}</select>
     <select class="in" id="ftype" aria-label="Type">${opt(L.types, f.type, 'All types')}</select>
@@ -513,13 +561,13 @@ function viewInventory(m) {
     const stale = Number(S.settings.staleWeeks || 4);
     $('#tbl').innerHTML = rows.length ? `<table><thead><tr><th>S/N</th><th>Listing</th><th>Type</th><th>Locality</th><th>Price</th><th>Status</th><th>Managed by</th><th>Weeks old</th><th>Updated</th><th></th></tr></thead><tbody>
     ${rows.map(l => `<tr class="clickable ${l.deleted ? 'gone' : ''}" data-edit="${l.sn}">
-      <td class="num">${l.sn}</td><td><b>${esc(l.title)}</b><div class="muted" style="font-size:13px">${esc(l.building)}${l.flatNo ? ' · ' + esc(l.flatNo) : ''}</div></td>
-      <td>${l.type} · ${l.txn}</td><td>${esc(l.locality)}</td><td class="num">${price(l.price, l.txn)}</td>
-      <td><span class="pill ${statusKey(l.status)}">${l.status}</span></td>
-      <td>${l.managedBy}${l.managedBy === 'Via' ? '<div class="muted" style="font-size:13px">' + esc(l.agent) + '</div>' : ''}</td>
-      <td class="num ${['Available','On Hold'].includes(l.status) && l.weeksOld >= stale ? 'stale' : ''}">${l.weeksOld}</td>
-      <td>${fmtDate(l.updated)}</td>
-      <td style="white-space:nowrap">${l.deleted ? `<button class="btn sm" data-restore="${l.sn}">${ICON.undo} Restore</button>` : (isAdmin() ? `<button class="btn sm danger" data-del="${l.sn}" aria-label="Delete listing ${l.sn}">${ICON.trash}</button>` : '')}</td></tr>`).join('')}
+      <td class="num c-sn">${l.sn}</td><td class="c-name"><b>${esc(l.title)}</b><div class="muted" style="font-size:13px">${esc(l.building)}${l.flatNo ? ' · ' + esc(l.flatNo) : ''}</div></td>
+      <td class="c-type" data-label="Type">${l.type} · ${l.txn}</td><td class="c-loc" data-label="Locality">${esc(l.locality)}</td><td class="num c-price">${price(l.price, l.txn)}</td>
+      <td class="c-status"><span class="pill ${statusKey(l.status)}">${l.status}</span></td>
+      <td class="c-mgr" data-label="Managed by"><span>${l.managedBy}${l.managedBy === 'Via' ? '<div class="muted" style="font-size:13px">' + esc(l.agent) + '</div>' : ''}</span></td>
+      <td data-label="Weeks old" class="num c-weeks ${['Available','On Hold'].includes(l.status) && l.weeksOld >= stale ? 'stale' : ''}">${l.weeksOld}</td>
+      <td class="c-upd">${fmtDate(l.updated)}</td>
+      <td class="c-act" style="white-space:nowrap">${l.deleted ? `<button class="btn sm" data-restore="${l.sn}">${ICON.undo} Restore</button>` : (isAdmin() ? `<button class="btn sm danger" data-del="${l.sn}" aria-label="Delete listing ${l.sn}">${ICON.trash}</button>` : '')}</td></tr>`).join('')}
     </tbody></table>` : '<div class="empty">No listings match these filters. Clear a filter or add a new listing.</div>';
     bindCommon($('#tbl'));
   };
@@ -538,7 +586,7 @@ function bindCommon(root) {
 }
 
 /* ======================= FORM DRAWER ======================= */
-function openDrawer() { $('#scrim').classList.add('on'); $('#drawer').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); }
+function openDrawer() { hideTip(); $('#scrim').classList.add('on'); $('#drawer').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); }
 function closeDrawer() { $('#scrim').classList.remove('on'); $('#drawer').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); }
 $('#scrim').onclick = () => { closeDrawer(); closeModal(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeModal(); } });
@@ -637,7 +685,8 @@ function viewCustomers(m) {
   m.innerHTML = `
   <div class="pagehead"><div><div class="muted">Show customers only what is available today</div><h1>Customers</h1></div></div>
   <div class="cust">
-    <aside class="panel filters" aria-label="Filters">
+    <button type="button" class="btn filtbtn" id="filt" aria-expanded="${!!c.open}">${c.open ? 'Hide filters' : 'Show filters'}</button>
+    <aside class="panel filters ${c.open ? 'open' : ''}" aria-label="Filters">
       <div class="field"><span class="lbl">Property type</span><div class="chips">${chips(L.types, c.types, 'types')}</div></div>
       <div class="field"><span class="lbl">Rent or sale</span><div class="chips">${['Rent', 'Sale'].map(x => `<button type="button" class="chip" data-chip="txn" data-v="${x}" aria-pressed="${c.txn === x}">${x}</button>`).join('')}</div></div>
       <div class="field"><label for="cl">Locality</label><select class="in" id="cl"><option value="">Any locality</option>${locs.map(x => `<option ${x === c.locality ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
@@ -654,11 +703,13 @@ function viewCustomers(m) {
     if (k === 'txn') c.txn = c.txn === v ? '' : v; else c[k] = c[k].includes(v) ? c[k].filter(x => x !== v) : [...c[k], v];
     b.setAttribute('aria-pressed', k === 'txn' ? c.txn === v : c[k].includes(v)); if (k === 'txn') $$('[data-chip="txn"]', m).forEach(x => x.setAttribute('aria-pressed', c.txn === x.dataset.v)); paint();
   });
+  $('#filt').onclick = () => { c.open = !c.open; $('.filters', m).classList.toggle('open', c.open); $('#filt').textContent = c.open ? 'Hide filters' : 'Show filters'; $('#filt').setAttribute('aria-expanded', c.open); };
   const bi = (id, k, ev = 'input') => $(id).addEventListener(ev, e => { c[k] = e.target.value; paint(); });
   bi('#cl', 'locality', 'change'); bi('#cmin', 'min'); bi('#cmax', 'max'); bi('#carea', 'area'); bi('#cf', 'furn', 'change');
   $('#creset').onclick = () => { Object.assign(c, { types: [], txn: '', locality: '', configs: [], min: '', max: '', area: '', furn: '' }); viewCustomers(m); };
   function paint() {
     const rows = custMatches(); [...c.sel].forEach(sn => { if (!rows.find(r => r.sn === sn)) c.sel.delete(sn); });
+    $('#cres').classList.toggle('has-sel', c.sel.size > 0);
     $('#cres').innerHTML = rows.length ? `
       <div class="toolbar"><b>${rows.length} available</b><span class="muted">Select the listings to include in the image.</span><span style="flex:1"></span><button class="btn sm" id="selall">${rows.every(r => c.sel.has(r.sn)) ? 'Clear selection' : 'Select all'}</button></div>
       <div class="cards">${rows.map(l => `<div class="lcard" role="checkbox" tabindex="0" aria-checked="${c.sel.has(l.sn)}" data-sn="${l.sn}">
@@ -684,7 +735,7 @@ function fit(ctx, text, max) { text = String(text || ''); if (ctx.measureText(te
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function drawPage(items, st, page, pages) {
   const W = 1080, M = 36, G = 22, CW = (W - M * 2 - G) / 2, CH = 262, HEAD = 220, FOOT = 128;
-  const rowsN = Math.ceil(items.length / 2), H = HEAD + rowsN * (CH + G) + FOOT - G + 20;
+  const rowsN = Math.ceil(items.length / 2), H = HEAD + 32 + rowsN * (CH + G) - G + 30 + FOOT;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   const DISP = '"Bricolage Grotesque","Hanken Grotesk",Arial,sans-serif', BODY = '"Hanken Grotesk",Arial,sans-serif';
   x.fillStyle = '#E9EEF2'; x.fillRect(0, 0, W, H);
@@ -711,7 +762,7 @@ function drawPage(items, st, page, pages) {
     if (l.negotiable) { x.fillStyle = '#0A6B52'; x.font = `700 20px ${BODY}`; const t = 'Negotiable'; x.fillText(t, cx + CW - 26 - x.measureText(t).width, cy + 218); }
   });
   // footer
-  const fy = H - FOOT + 4; x.fillStyle = '#10222F'; x.fillRect(0, fy, W, FOOT);
+  const fy = H - FOOT; x.fillStyle = '#10222F'; x.fillRect(0, fy, W, FOOT);
   x.fillStyle = '#F2A900'; x.font = `700 34px ${DISP}`;
   const contact = [st.agentName, st.phone].filter(Boolean).join('   ·   '); x.fillText(fit(x, contact || (st.businessName || ''), W - M * 2 - 120), M, fy + 52);
   x.fillStyle = '#9FB5C3'; x.font = `500 19px ${BODY}`; x.fillText(fit(x, st.footerNote || '', W - M * 2 - 120), M, fy + 90);
