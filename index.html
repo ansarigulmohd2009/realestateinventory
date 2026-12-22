@@ -257,6 +257,8 @@ tr.gone td:last-child{text-decoration:none;opacity:1}
   .modal footer .btn{flex:1;justify-content:center}
   .toast{bottom:calc(150px + env(safe-area-inset-bottom));width:max-content}
 }
+.list-row.team{flex-wrap:wrap}
+.team .acts{display:flex;gap:6px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.bar{transform:scaleY(1)}}
 </style>
 </head>
@@ -382,7 +384,6 @@ async function boot() {
   Object.assign(S, { user: r.user, listings: r.listings, audit: r.audit, settings: r.settings, lists: r.lists });
   $('#login').classList.add('hidden'); $('#shell').classList.remove('hidden');
   $('#whoName').textContent = S.user.username; $('#whoRole').textContent = S.user.role === 'admin' ? 'Admin' : 'Staff';
-  $('#navSettings').classList.toggle('hidden', S.user.role !== 'admin');
   $('#brandName').textContent = S.settings.businessName || 'Inventory';
   render();
 }
@@ -801,8 +802,8 @@ async function shareWA() {
 
 /* ======================= ACTIVITY ======================= */
 function viewActivity(m) {
-  const acts = ['ADD', 'EDIT', 'CLOSE', 'DELETE', 'RESTORE'], names = { ADD: 'Added', EDIT: 'Edited', CLOSE: 'Closed', DELETE: 'Deleted', RESTORE: 'Restored', SETTINGS: 'Settings' };
-  const rows = S.audit.filter(a => !S.act || a.action === S.act).sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, 200);
+  const acts = ['ADD', 'EDIT', 'CLOSE', 'DELETE', 'RESTORE'].concat(isAdmin() ? ['USER'] : []), names = { USER: 'Logins', ADD: 'Added', EDIT: 'Edited', CLOSE: 'Closed', DELETE: 'Deleted', RESTORE: 'Restored', SETTINGS: 'Settings' };
+  const rows = S.audit.filter(a => (isAdmin() || (a.action !== 'USER' && a.action !== 'SETTINGS')) && (!S.act || a.action === S.act)).sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, 200);
   const diff = a => { if (!a.changes) return ''; try { const c = typeof a.changes === 'string' ? JSON.parse(a.changes) : a.changes;
     return '<div class="diff">' + Object.entries(c).map(([k, [o, n]]) => `${esc(k)}: <s>${esc(o === '' ? 'empty' : o)}</s> → ${esc(n === '' ? 'empty' : n)}`).join('<br>') + '</div>'; } catch (e) { return ''; } };
   m.innerHTML = `<div class="pagehead"><h1>Activity</h1><div class="chips"><button class="chip" data-a="" aria-pressed="${!S.act}">Everything</button>${acts.map(a => `<button class="chip" data-a="${a}" aria-pressed="${S.act === a}">${names[a]}</button>`).join('')}</div></div>
@@ -811,20 +812,84 @@ function viewActivity(m) {
 }
 
 /* ======================= SETTINGS ======================= */
+function pwField(id, label, auto) {
+  return `<div class="field"><label for="${id}">${label}</label><input class="in" type="password" id="${id}" autocomplete="${auto}" required></div>`;
+}
 function viewSettings(m) {
-  if (!isAdmin()) { S.view = 'dashboard'; return render(); }
+  m.innerHTML = `<div class="pagehead"><h1>Settings</h1></div>
+  <div style="display:grid;gap:20px;max-width:640px">
+    <form class="panel" id="pwform"><h2>Change your password</h2>
+      <input type="text" autocomplete="username" value="${esc(S.user.username)}" class="hidden" readonly>
+      ${pwField('pw0', 'Current password', 'current-password')}${pwField('pw1', 'New password (8 characters or more)', 'new-password')}${pwField('pw2', 'Type the new password again', 'new-password')}
+      <div class="err" id="pwerr" role="alert"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between"><button class="btn primary">Change password</button><button type="button" class="btn" id="logout2">Sign out</button></div>
+    </form>
+    <div id="teamSlot"></div>
+    <div id="bizSlot"></div>
+  </div>`;
+  $('#logout2').onclick = () => $('#logout').click();
+  $('#pwform').onsubmit = async e => {
+    e.preventDefault(); const err = $('#pwerr'), btn = $('button.primary', e.target); err.textContent = '';
+    if ($('#pw1').value !== $('#pw2').value) { err.textContent = 'The two new passwords do not match.'; return; }
+    btn.disabled = true;
+    try {
+      const r = await api('changePassword', { current: $('#pw0').value, password: $('#pw1').value });
+      S.token = r.token; try { sessionStorage.setItem('tok', r.token); } catch (x) {}
+      e.target.reset(); toast('Password changed');
+    } catch (er) { if (er.code === 'AUTH') return handleErr(er); err.textContent = er.message; }
+    btn.disabled = false;
+  };
+  if (!isAdmin()) return;
+  viewTeam();
   const s = S.settings;
   const f = (k, label, extra = '') => `<div class="field"><label for="s_${k}">${label}</label><input class="in" id="s_${k}" name="${k}" value="${esc(s[k])}" ${extra}></div>`;
-  m.innerHTML = `<div class="pagehead"><h1>Settings</h1></div>
-  <form class="panel" id="sform" style="max-width:640px"><h2>Details printed on shared images</h2>
+  $('#bizSlot').innerHTML = `<form class="panel" id="sform"><h2>Details printed on shared images</h2>
     ${f('businessName', 'Business name')}${f('agentName', 'Agent name')}${f('phone', 'Phone number', 'type="tel"')}${f('tagline', 'Tagline')}${f('footerNote', 'Footer note')}
     <div class="field"><label for="s_showBuilding">Show building name on shared images</label><select class="in" id="s_showBuilding" name="showBuilding"><option ${s.showBuilding !== 'No' ? 'selected' : ''}>Yes</option><option ${s.showBuilding === 'No' ? 'selected' : ''}>No</option></select></div>
     <h2 style="margin-top:22px">Dashboard</h2>
     ${f('staleWeeks', 'Flag listings available longer than (weeks)', 'type="number" min="1"')}
-    <div class="err" id="serr"></div><button class="btn primary">Save settings</button>
-    <p class="muted" style="font-size:13px;margin-top:16px">To add staff logins or change passwords, edit the Users sheet in Google Sheets, then run Inventory Manager &gt; Apply new passwords.</p></form>`;
+    <div class="err" id="serr"></div><button class="btn primary">Save settings</button></form>`;
   $('#sform').onsubmit = async e => { e.preventDefault(); const o = {}; new FormData(e.target).forEach((v, k) => o[k] = v);
     try { const r = await api('saveSettings', { settings: o }); S.settings = r.settings; $('#brandName').textContent = S.settings.businessName; toast('Settings saved'); } catch (er) { $('#serr').textContent = er.message; } };
+}
+
+/* ----- Team (admin only) ----- */
+async function viewTeam() {
+  const slot = $('#teamSlot');
+  slot.innerHTML = '<section class="panel"><h2>Team</h2><span class="spin"></span> Loading logins</section>';
+  try { const r = await api('listUsers'); if (slot.isConnected) paintTeam(slot, r.users); }
+  catch (er) {
+    if (er.code === 'AUTH') return handleErr(er);
+    if (slot.isConnected) slot.innerHTML = `<section class="panel"><h2>Team</h2><div class="err">${esc(er.code === 'BAD_ACTION' ? 'Your Apps Script is an older version. Paste the new Code.gs, then deploy a new version.' : er.message)}</div></section>`;
+  }
+}
+function paintTeam(slot, users) {
+  slot.innerHTML = `<section class="panel"><h2>Team</h2>
+    ${users.map(u => `<div class="list-row team"><div><b>${esc(u.username)}</b> <span class="pill">${u.role === 'admin' ? 'Admin' : 'Staff'}</span>${u.ready ? '' : ' <span class="muted">No password yet</span>'}</div>
+      ${u.username === S.user.username ? '<span class="muted">You</span>' : `<div class="acts"><button class="btn sm" data-reset="${esc(u.username)}">Reset password</button><button class="btn sm" data-role="${esc(u.username)}" data-to="${u.role === 'admin' ? 'staff' : 'admin'}">Make ${u.role === 'admin' ? 'staff' : 'admin'}</button><button class="btn sm danger" data-remove="${esc(u.username)}">Remove</button></div>`}</div>`).join('')}
+    <form id="uform" autocomplete="off" style="margin-top:18px"><h2>Add staff</h2>
+      <div class="fgrid">
+        <div class="field"><label for="u_name">Username</label><input class="in" id="u_name" autocapitalize="none" autocomplete="off" required></div>
+        <div class="field"><label for="u_role">Access</label><select class="in" id="u_role"><option value="staff">Staff</option><option value="admin">Admin</option></select></div>
+        <div class="field full"><label for="u_pw">Temporary password (8 characters or more)</label><input class="in" id="u_pw" type="text" autocapitalize="none" autocomplete="off" required></div>
+      </div>
+      <p class="muted" style="font-size:13px;margin:0 0 12px">Staff can add and edit listings. They cannot delete, or see address, owner or commission.</p>
+      <div class="err" id="uerr" role="alert"></div><button class="btn primary">Add login</button></form></section>`;
+  const run = async (action, data, done, errEl) => {
+    try { const r = await api(action, data); toast(done); if (slot.isConnected) paintTeam(slot, r.users); return true; }
+    catch (er) { if (er.code === 'AUTH') handleErr(er); else if (errEl) errEl.textContent = er.message; else toast(er.message, true); return false; }
+  };
+  $('#uform', slot).onsubmit = async e => { e.preventDefault(); const b = $('button', e.target); b.disabled = true; $('#uerr').textContent = '';
+    if (!await run('addUser', { username: $('#u_name').value, password: $('#u_pw').value, role: $('#u_role').value }, 'Login added', $('#uerr'))) b.disabled = false; };
+  $$('[data-role]', slot).forEach(b => b.onclick = () => { if (confirm(`Make ${b.dataset.role} ${b.dataset.to}?`)) run('setRole', { username: b.dataset.role, role: b.dataset.to }, 'Access changed'); });
+  $$('[data-remove]', slot).forEach(b => b.onclick = () => { if (confirm(`Remove the login "${b.dataset.remove}"? They are signed out immediately. Their past changes stay in Activity.`)) run('removeUser', { username: b.dataset.remove }, 'Login removed'); });
+  $$('[data-reset]', slot).forEach(b => b.onclick = () => {
+    const name = b.dataset.reset;
+    openModal(`<header><h2>Reset password</h2><button class="btn ghost sm" id="mclose" aria-label="Close">${ICON.x}</button></header>
+      <div class="body"><form id="rform" style="width:100%"><div class="field"><label for="r_pw">New password for ${esc(name)}</label><input class="in" id="r_pw" type="text" autocapitalize="none" autocomplete="off" required></div><div class="err" id="rerr" role="alert"></div><button class="btn primary">Reset password</button></form></div>`);
+    $('#mclose').onclick = closeModal;
+    $('#rform').onsubmit = async e => { e.preventDefault(); if (await run('resetPassword', { username: name, password: $('#r_pw').value }, 'Password reset', $('#rerr'))) closeModal(); };
+  });
 }
 
 /* ======================= DEMO BACKEND (mirrors Code.gs) ======================= */
@@ -861,10 +926,22 @@ const Mock = (() => {
   async function call(action, d, token) {
     await delay(220);
     if (action === 'login') { const u = users[String(d.username).trim().toLowerCase()]; if (!u || u[0] !== d.password) fail('LOGIN', 'Wrong username or password.'); const t = 'demo' + Math.random().toString(36).slice(2); sessions[t] = { username: d.username.toLowerCase(), role: u[1] }; return { ok: true, token: t, user: sessions[t] }; }
-    const user = sessions[token]; if (!user) fail('AUTH', 'Session expired. Please sign in again.');
+    const user = sessions[token]; if (!user || !users[user.username]) fail('AUTH', 'Session expired. Please sign in again.');
+    user.role = users[user.username][1];
     const admin = user.role === 'admin';
     if (action === 'bootstrap') return { ok: true, user, listings: db.filter(o => admin || !o.deleted).map(o => view(o, user.role)), audit: audit.map(a => admin ? a : { ...a, changes: undefined }), settings: { ...settings }, lists };
     if (action === 'logout') { delete sessions[token]; return { ok: true }; }
+    const goodPw = p => { if (String(p || '').length < 8) fail('INVALID', 'Password must be at least 8 characters.'); return p; };
+    const list = () => ({ ok: true, users: Object.entries(users).map(([username, u]) => ({ username, role: u[1], ready: true })) });
+    if (action === 'changePassword') { if (users[user.username][0] !== d.current) fail('INVALID', 'Current password is wrong.'); users[user.username][0] = goodPw(d.password); return { ok: true, token }; }
+    if (['listUsers','addUser','resetPassword','setRole','removeUser'].includes(action)) {
+      if (!admin) fail('FORBIDDEN', 'Only an admin can do this.');
+      const name = String(d.username || '').trim().toLowerCase();
+      if (action === 'addUser') { if (!/^[a-z][a-z0-9._-]{2,29}$/.test(name)) fail('INVALID', 'Username: 3 to 30 characters, starting with a letter.'); if (users[name]) fail('INVALID', 'That username already exists.'); users[name] = [goodPw(d.password), d.role === 'admin' ? 'admin' : 'staff']; }
+      else if (action !== 'listUsers') { if (!users[name] || name === user.username) fail('INVALID', 'That login cannot be changed.');
+        if (action === 'resetPassword') users[name][0] = goodPw(d.password); if (action === 'setRole') users[name][1] = d.role; if (action === 'removeUser') delete users[name]; }
+      return list();
+    }
     if (action === 'saveSettings') { if (!admin) fail('FORBIDDEN', 'Only an admin can do this.'); Object.assign(settings, d.settings); audit.push({ ts: iso(Date.now()), user: user.username, action: 'SETTINGS', sn: '', summary: 'Updated settings' }); return { ok: true, settings: { ...settings } }; }
     if (action === 'remove' || action === 'restore') { if (!admin) fail('FORBIDDEN', 'Only an admin can do this.'); const o = db.find(x => x.sn === d.sn); if (!o) fail('NOT_FOUND', 'Listing not found.'); const del = action === 'remove'; o.deleted = del; o.deletedOn = del ? iso(Date.now()) : ''; o.updated = iso(Date.now());
       audit.push({ ts: iso(Date.now()), user: user.username, action: del ? 'DELETE' : 'RESTORE', sn: o.sn, summary: (del ? 'Deleted ' : 'Restored ') + o.title }); return { ok: true }; }
